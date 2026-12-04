@@ -34,7 +34,7 @@ function startLoginSnowfall(canvas) {
 
   resize();
 
-  const flakeCount = Math.min(72, Math.max(36, Math.floor(width / 22)));
+  const flakeCount = Math.min(144, Math.max(72, Math.floor(width / 11)));
   const flakes = Array.from({ length: flakeCount }, (_, i) => {
     const isCrystal = i % 3 === 0;
     return {
