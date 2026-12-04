@@ -355,8 +355,12 @@ export function renderExpedienteView(container, router, params = {}) {
             ` : ''}
           </div>
 
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
             ${canCreateActa ? `
+              <button type="button" class="btn btn-secondary btn-renumerar-docs" data-doc-type="actas" title="Renumerar automaticamente por data as visitas en borrador">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="21" y2="6"></line><line x1="10" y1="12" x2="21" y2="12"></line><line x1="10" y1="18" x2="21" y2="18"></line><path d="M4 6h1v4"></path><path d="M4 10h2"></path><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
+                Renumerar
+              </button>
               <button class="btn btn-primary" id="btn-create-acta">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 Nova Visita de Obra
@@ -633,8 +637,12 @@ export function renderExpedienteView(container, router, params = {}) {
             ` : ''}
           </div>
 
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
             ${canCreateActa ? `
+              <button type="button" class="btn btn-secondary btn-renumerar-docs" data-doc-type="reuniones" title="Renumerar automaticamente por data as reunións en borrador">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="21" y2="6"></line><line x1="10" y1="12" x2="21" y2="12"></line><line x1="10" y1="18" x2="21" y2="18"></line><path d="M4 6h1v4"></path><path d="M4 10h2"></path><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
+                Renumerar
+              </button>
               <button class="btn btn-primary" id="btn-create-reunion">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 Nova Reunión semanal
@@ -894,8 +902,12 @@ export function renderExpedienteView(container, router, params = {}) {
             ` : ''}
           </div>
 
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
             ${canCreateInforme ? `
+              <button type="button" class="btn btn-secondary btn-renumerar-docs" data-doc-type="informes-semanais" title="Renumerar automaticamente por data os informes semanais en borrador">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="21" y2="6"></line><line x1="10" y1="12" x2="21" y2="12"></line><line x1="10" y1="18" x2="21" y2="18"></line><path d="M4 6h1v4"></path><path d="M4 10h2"></path><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
+                Renumerar
+              </button>
               <button class="btn btn-primary" id="btn-create-informe-semanal">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 Novo Informe semanal
@@ -1029,8 +1041,12 @@ export function renderExpedienteView(container, router, params = {}) {
             ` : ''}
           </div>
 
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
             ${canCreateInforme ? `
+              <button type="button" class="btn btn-secondary btn-renumerar-docs" data-doc-type="informes" title="Renumerar automaticamente por data os informes mensuais en borrador">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="21" y2="6"></line><line x1="10" y1="12" x2="21" y2="12"></line><line x1="10" y1="18" x2="21" y2="18"></line><path d="M4 6h1v4"></path><path d="M4 10h2"></path><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
+                Renumerar
+              </button>
               <button class="btn btn-primary" id="btn-create-informe">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 Novo Informe mensual
@@ -1242,8 +1258,12 @@ export function renderExpedienteView(container, router, params = {}) {
             </div>
 
             ${canCreateNota ? `
-              <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                 ${isAiEnabled() ? renderAiButtonHtml('Nova Nota con IA (Voz / Doc)', 'btn-ai-create-nota-tab', 'btn btn-secondary') : ''}
+                <button type="button" class="btn btn-secondary btn-renumerar-docs" data-doc-type="notas" title="Renumerar automaticamente por data as notas pendentes">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="21" y2="6"></line><line x1="10" y1="12" x2="21" y2="12"></line><line x1="10" y1="18" x2="21" y2="18"></line><path d="M4 6h1v4"></path><path d="M4 10h2"></path><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
+                  Renumerar
+                </button>
                 <button class="btn btn-primary" id="btn-create-nota">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 Nova Nota de Obra
@@ -1587,6 +1607,131 @@ export function renderExpedienteView(container, router, params = {}) {
         const tab = btn.dataset.tab;
         router.navigate('expediente', { id: obra.id, tab });
       };
+    });
+
+    // --- Renumeración automática por data (Visitas, Reunións, Informes e Notas) ---
+    const DOC_TYPE_META = {
+      actas: { plural: 'Visitas de Obra', singular: 'Visita de Obra', prefix: 'Acta' },
+      reuniones: { plural: 'Reunións de obra', singular: 'Reunión', prefix: 'Reunión' },
+      'informes-semanais': { plural: 'Informes semanais', singular: 'Informe Semanal', prefix: 'Informe Semanal' },
+      informes: { plural: 'Informes mensuais', singular: 'Informe Mensual', prefix: 'Informe' },
+      notas: { plural: 'Notas de obra', singular: 'Nota', prefix: 'Nota' }
+    };
+
+    const openRenumberModal = (docType) => {
+      const meta = DOC_TYPE_META[docType] || { plural: 'Documentos', singular: 'Documento', prefix: 'Doc.' };
+      const preview = db.previewRenumberDocuments(obra.id, docType);
+
+      if (preview.total === 0) {
+        showToast(`Non hai ${meta.plural.toLowerCase()} neste expediente para renumerar`, 'info');
+        return;
+      }
+
+      const startInfoHtml = preview.closedCount > 0
+        ? `Último documento pechado: <strong>nº ${preview.maxClosedNum}</strong> → renumerarase a partir do <strong>nº ${preview.startNumber}</strong>.`
+        : `Non hai documentos pechados → renumerarase a partir do <strong>nº 1</strong>.`;
+
+      const previewRowsHtml = preview.plan.map(item => `
+        <tr style="${item.changed ? 'background: #eff6ff;' : ''}">
+          <td style="padding: 0.4rem 0.6rem; font-size: 0.82rem; color: var(--text-secondary); white-space: nowrap;">
+            ${item.fecha ? formatDate(item.fecha) : '<em>Sen data</em>'}
+          </td>
+          <td style="padding: 0.4rem 0.6rem; font-size: 0.82rem; color: var(--text-muted);">
+            ${meta.prefix} nº ${item.oldNumero ?? '—'}
+          </td>
+          <td style="padding: 0.4rem 0.6rem; font-size: 0.84rem; font-weight: 700; color: ${item.changed ? 'var(--primary)' : 'var(--text-secondary)'};">
+            → ${meta.prefix} nº ${item.newNumero}
+          </td>
+        </tr>
+      `).join('');
+
+      const contentHtml = `
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <p style="margin: 0; font-size: 0.94rem; color: var(--text-main); line-height: 1.5;">
+            ¿Estás seguro de que desexas renumerar automaticamente <strong>${meta.plural}</strong> en función da data de cada documento (de máis antigo a máis recente)?
+          </p>
+
+          <!-- Advertencia obrigada sobre documentos pechados -->
+          <div style="display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink: 0; margin-top: 2px; color: #d97706;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <div style="font-size: 0.85rem; line-height: 1.45;">
+              <strong>Advertencia:</strong> Aqueles documentos que <strong>non</strong> estean en estado <strong>Borrador</strong> ou <strong>Pendiente</strong> (documentos asinados, pechados, emitidos ou resoltos) <strong>non se renumerarán</strong> e conservarán o seu número actual.
+            </div>
+          </div>
+
+          <!-- Resumo de cálculo de numeración -->
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 0.85rem 1rem; font-size: 0.85rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.4rem;">
+            <div>${startInfoHtml}</div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.82rem; padding-top: 0.25rem; border-top: 1px dashed var(--border-light);">
+              <span>Documentos en Borrador / Pendiente: <strong style="color: var(--primary);">${preview.openCount}</strong></span>
+              <span>Documentos pechados (intactos): <strong>${preview.closedCount}</strong></span>
+            </div>
+          </div>
+
+          ${preview.openCount === 0 ? `
+            <div style="padding: 0.75rem 1rem; border-radius: var(--radius-sm); background: #f8fafc; border: 1px solid #e2e8f0; color: #475569; font-size: 0.85rem;">
+              Non existen documentos en estado <strong>Borrador</strong> ou <strong>Pendiente</strong> para renumerar nesta sección.
+            </div>
+          ` : `
+            <div>
+              <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
+                Vista previa da renumeración (${preview.changedCount === 0 ? 'sen cambios pendentes' : `${preview.changedCount} cambio(s)`})
+              </div>
+              <div style="max-height: 185px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: var(--radius-sm);">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <thead>
+                    <tr style="background: var(--bg-subtle); border-bottom: 1px solid var(--border-light);">
+                      <th style="text-align: left; padding: 0.4rem 0.6rem; font-size: 0.75rem; color: var(--text-muted);">Data</th>
+                      <th style="text-align: left; padding: 0.4rem 0.6rem; font-size: 0.75rem; color: var(--text-muted);">Nº Actual</th>
+                      <th style="text-align: left; padding: 0.4rem 0.6rem; font-size: 0.75rem; color: var(--text-muted);">Novo Nº</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${previewRowsHtml}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+
+      const footerHtml = `
+        <button type="button" class="btn btn-secondary" id="btn-cancel-renumber">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-renumber" ${preview.openCount === 0 ? 'disabled style="opacity: 0.55; cursor: not-allowed;"' : ''}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Confirmar e Renumerar
+        </button>
+      `;
+
+      const modalInstance = modal.open({
+        title: `Renumerar ${meta.plural}`,
+        contentHtml,
+        footerHtml,
+        size: 'md',
+        closeOnBackdrop: true
+      });
+
+      const cancelBtn = modalInstance.backdrop.querySelector('#btn-cancel-renumber');
+      if (cancelBtn) cancelBtn.onclick = () => modalInstance.close();
+
+      const confirmBtn = modalInstance.backdrop.querySelector('#btn-confirm-renumber');
+      if (confirmBtn && preview.openCount > 0) {
+        confirmBtn.onclick = () => {
+          const result = db.renumberDocuments(obra.id, docType);
+          modalInstance.close();
+          if (result.updatedCount > 0) {
+            showToast(`${result.updatedCount} ${meta.plural.toLowerCase()} renumerados a partir do nº ${result.startNumber}`, 'success');
+          } else {
+            showToast(`Os documentos xa estaban ordenados e numerados correctamente a partir do nº ${result.startNumber}`, 'info');
+          }
+          render();
+        };
+      }
+    };
+
+    container.querySelectorAll('.btn-renumerar-docs').forEach(btn => {
+      btn.onclick = () => openRenumberModal(btn.dataset.docType);
     });
 
     // --- Wire Sorting for Actas ---

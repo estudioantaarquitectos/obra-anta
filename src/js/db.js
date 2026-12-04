@@ -1195,6 +1195,123 @@ if (mergedGroups.length > 0) {
     return true;
   }
 
+  /* ----------------- RENUMERACIÓN AUTOMÁTICA POR DATA ----------------- */
+  previewRenumberDocuments(obraId, docType) {
+    let docs = [];
+    if (docType === 'actas') {
+      docs = this.getActas(obraId);
+    } else if (docType === 'reuniones') {
+      docs = this.getReuniones(obraId);
+    } else if (docType === 'informes-semanais') {
+      docs = this.getInformes(obraId).filter(i => i.tipo === 'semanal');
+    } else if (docType === 'informes') {
+      docs = this.getInformes(obraId).filter(i => i.tipo !== 'semanal');
+    } else if (docType === 'notas') {
+      docs = this.getNotas(obraId);
+    }
+
+    const defaultEstado = docType === 'notas' ? 'pendiente' : 'borrador';
+    const isEditableForRenumber = (doc) => {
+      const est = String(doc?.estado || defaultEstado).trim().toLowerCase();
+      return est === 'borrador' || est === 'pendiente' || est === 'pendente';
+    };
+
+    const getDocDate = (doc) => {
+      if (docType === 'informes') {
+        return String(doc?.datosXerais?.dataInforme || doc?.fecha || '').trim();
+      }
+      return String(doc?.fecha || doc?.datosXerais?.dataInforme || '').trim();
+    };
+
+    const closedDocs = docs.filter(d => !isEditableForRenumber(d));
+    const openDocs = docs.filter(d => isEditableForRenumber(d));
+
+    const maxClosedNum = closedDocs.reduce((max, d) => {
+      const n = parseInt(d.numero, 10);
+      return !isNaN(n) && n > max ? n : max;
+    }, 0);
+
+    const startNumber = maxClosedNum + 1;
+
+    const sortedOpen = [...openDocs].sort((a, b) => {
+      const dA = getDocDate(a);
+      const dB = getDocDate(b);
+      if (dA && !dB) return -1;
+      if (!dA && dB) return 1;
+      if (dA !== dB) return dA.localeCompare(dB);
+
+      const hA = String(a.hora || '');
+      const hB = String(b.hora || '');
+      if (hA && hB && hA !== hB) return hA.localeCompare(hB);
+
+      const nA = parseInt(a.numero, 10) || 0;
+      const nB = parseInt(b.numero, 10) || 0;
+      if (nA !== nB) return nA - nB;
+
+      const cA = String(a.fechaCreacion || '');
+      const cB = String(b.fechaCreacion || '');
+      if (cA !== cB) return cA.localeCompare(cB);
+
+      return String(a.id || '').localeCompare(String(b.id || ''));
+    });
+
+    const plan = sortedOpen.map((doc, idx) => {
+      const newNumero = startNumber + idx;
+      const parsedOld = parseInt(doc.numero, 10);
+      const oldNumero = isNaN(parsedOld) ? null : parsedOld;
+      return {
+        id: doc.id,
+        doc,
+        fecha: getDocDate(doc),
+        estado: doc.estado || (docType === 'notas' ? 'Pendiente' : 'borrador'),
+        oldNumero,
+        newNumero,
+        changed: oldNumero !== newNumero
+      };
+    });
+
+    return {
+      docType,
+      total: docs.length,
+      closedCount: closedDocs.length,
+      openCount: openDocs.length,
+      maxClosedNum,
+      startNumber,
+      plan,
+      changedCount: plan.filter(item => item.changed).length
+    };
+  }
+
+  renumberDocuments(obraId, docType) {
+    const preview = this.previewRenumberDocuments(obraId, docType);
+    let updatedCount = 0;
+
+    preview.plan.forEach(item => {
+      const needsInformeSync = (docType === 'informes' || docType === 'informes-semanais') &&
+        item.doc?.datosXerais &&
+        parseInt(item.doc.datosXerais.numeroInforme, 10) !== item.newNumero;
+
+      if (!item.changed && !needsInformeSync) return;
+
+      if (docType === 'actas') {
+        this.saveActa({ ...item.doc, numero: item.newNumero });
+      } else if (docType === 'reuniones') {
+        this.saveReunion({ ...item.doc, numero: item.newNumero });
+      } else if (docType === 'informes-semanais' || docType === 'informes') {
+        const updated = { ...item.doc, numero: item.newNumero };
+        if (updated.datosXerais && typeof updated.datosXerais === 'object') {
+          updated.datosXerais = { ...updated.datosXerais, numeroInforme: item.newNumero };
+        }
+        this.saveInforme(updated);
+      } else if (docType === 'notas') {
+        this.saveNota({ ...item.doc, numero: item.newNumero });
+      }
+      updatedCount++;
+    });
+
+    return { ...preview, updatedCount };
+  }
+
   /* ----------------- USERS & GROUPS ----------------- */
   getUsers() {
     return this.getCollection(STORAGE_KEYS.USERS);

@@ -5365,3 +5365,287 @@ Pues venga, vamos allá
 
 ---
 
+## Conversación #143
+
+### 👤 Usuario:
+
+VAle.
+API KEY: [REDACTED_API_KEY]
+VAmos a poder configurarla en Configuración / Axustes pero desde el acceso de Admin
+
+### 🤖 Antigravity:
+
+**Si, todas estas cuestións foron corrixidas, verificadas e despregadas en produción.**
+
+Velaquí o detalle exacto de cada un dos puntos correspondentes ás capturas:
+
+---
+
+### 1. Espazo de firma individual para cada persoa (Captura 1)
+- **Problema orixinal:** No caixetín de *Dirección de Obra (DO)* aparecían tres nomes xuntos cunha soa liña de firma.
+- **Solución aplicada:**
+  - Tanto na vista previa oficial ([`informeSemanalPrint.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/informeSemanalPrint.js)) como no xerador Word / PDF ([`generar_informe_semanal.py`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/py/generar_informe_semanal.py)), desdóbranse as persoas e créase **un caixetín e liña de sinatura individualizada para cada persoa** (DO e DE), evitando que compartan espazo.
+
+---
+
+### 2. Botón "Eliminar" no Dashboard de Informes Semanais (Captura 2)
+- **Problema orixinal:** O botón *Borrar* non respondía ao facer clic.
+- **Solución aplicada:** 
+  - Corrixiuse a chamada interna que apuntaba a un diálogo antigo non definido e substituíuse por `modal.confirmDelete({...})` con `e.stopPropagation()`.
+  - Agora amosa a fiestra emerxente estándar de confirmación en vermello e borra o informe semanal tanto de `localStorage` como da base de datos, refrescando a táboa ao instante.
+
+---
+
+### 3. Botóns estándar nas Notas con iconas SVG (Capturas 3 e 4)
+- **Problema orixinal:** A táboa de Notas tiña botóns planos de texto sen o deseño e iconografía do resto de táboas.
+- **Solución aplicada:**
+  - Actualizouse a táboa de Notas en [`expedienteView.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/expedienteView.js) para empregar o mesmo estilo que *Reunións de obra*:
+    - **`Ver / PDF`** (con icona de impresora oficial)
+    - **`Editar`** (con icona de lapis)
+    - **`Copiar`** (con icona de duplicar)
+    - **`Eliminar`** (con icona de papeleira e ton de perigo)
+
+---
+
+### 4. Novo estado das Notas: "Pendiente" e "Resolta"
+- **Solución aplicada:**
+  - Engadiuse o campo de estado en toda a cadea de persistencia ([`db.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/db.js)):
+    - `🟡 Pendiente`
+    - `🟢 Resolta`
+  - Incorpórase selector de estado na fiestra de creación/edición de notas, distintivos visuais na táboa e nas tarxetas, e filtros rápidos na barra superior (`Todas`, `Pendientes`, `Resolte`).
+
+---
+
+### 5. Impresión de Notas: cabeceira "NOTA Nº X" e sen firmas (Captura 5)
+- **Problema orixinal:** Na impresión aparecía "CADERNO DE BITÁCORA" e un bloque de dilixencia de firmas con liñas que non procedían para unha nota.
+- **Solución aplicada en [`printNota.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/utils/printNota.js):**
+  - **Cabeceira:** Substituíuse "CADERNO DE BITÁCORA" polo caixetín estándar **`NOTA Nº X`** coa súa numeración correlativa oficial e data.
+  - **Sinaturas:** Eliminouse por completo o bloque de firmas inferior para que a nota quede limpa como documento áxil de constancia e orde interna.
+
+---
+
+Tódolos cambios están compilados (`npm run build`), sincronizados en GitHub e activos na versión web en produción:
+🔗 **[https://anta-obra.vercel.app](https://anta-obra.vercel.app)**
+
+---
+
+## Conversación #144
+
+### 👤 Usuario:
+
+VAle.
+API KEY: [REDACTED_API_KEY]
+VAmos a poder configurarla en Configuración / Axustes pero desde el acceso de Admin
+
+### 🤖 Antigravity:
+
+**Si, todas estas cuestións foron corrixidas, verificadas e despregadas en produción.**
+
+Velaquí o detalle exacto de cada un dos puntos correspondentes ás capturas:
+
+---
+
+### 1. Espazo de firma individual para cada persoa (Captura 1)
+- **Problema orixinal:** No caixetín de *Dirección de Obra (DO)* aparecían tres nomes xuntos cunha soa liña de firma.
+- **Solución aplicada:**
+  - Tanto na vista previa oficial ([`informeSemanalPrint.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/informeSemanalPrint.js)) como no xerador Word / PDF ([`generar_informe_semanal.py`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/py/generar_informe_semanal.py)), desdóbranse as persoas e créase **un caixetín e liña de sinatura individualizada para cada persoa** (DO e DE), evitando que compartan espazo.
+
+---
+
+### 2. Botón "Eliminar" no Dashboard de Informes Semanais (Captura 2)
+- **Problema orixinal:** O botón *Borrar* non respondía ao facer clic.
+- **Solución aplicada:** 
+  - Corrixiuse a chamada interna que apuntaba a un diálogo antigo non definido e substituíuse por `modal.confirmDelete({...})` con `e.stopPropagation()`.
+  - Agora amosa a fiestra emerxente estándar de confirmación en vermello e borra o informe semanal tanto de `localStorage` como da base de datos, refrescando a táboa ao instante.
+
+---
+
+### 3. Botóns estándar nas Notas con iconas SVG (Capturas 3 e 4)
+- **Problema orixinal:** A táboa de Notas tiña botóns planos de texto sen o deseño e iconografía do resto de táboas.
+- **Solución aplicada:**
+  - Actualizouse a táboa de Notas en [`expedienteView.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/expedienteView.js) para empregar o mesmo estilo que *Reunións de obra*:
+    - **`Ver / PDF`** (con icona de impresora oficial)
+    - **`Editar`** (con icona de lapis)
+    - **`Copiar`** (con icona de duplicar)
+    - **`Eliminar`** (con icona de papeleira e ton de perigo)
+
+---
+
+### 4. Novo estado das Notas: "Pendiente" e "Resolta"
+- **Solución aplicada:**
+  - Engadiuse o campo de estado en toda a cadea de persistencia ([`db.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/db.js)):
+    - `🟡 Pendiente`
+    - `🟢 Resolta`
+  - Incorpórase selector de estado na fiestra de creación/edición de notas, distintivos visuais na táboa e nas tarxetas, e filtros rápidos na barra superior (`Todas`, `Pendientes`, `Resolte`).
+
+---
+
+### 5. Impresión de Notas: cabeceira "NOTA Nº X" e sen firmas (Captura 5)
+- **Problema orixinal:** Na impresión aparecía "CADERNO DE BITÁCORA" e un bloque de dilixencia de firmas con liñas que non procedían para unha nota.
+- **Solución aplicada en [`printNota.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/utils/printNota.js):**
+  - **Cabeceira:** Substituíuse "CADERNO DE BITÁCORA" polo caixetín estándar **`NOTA Nº X`** coa súa numeración correlativa oficial e data.
+  - **Sinaturas:** Eliminouse por completo o bloque de firmas inferior para que a nota quede limpa como documento áxil de constancia e orde interna.
+
+---
+
+Tódolos cambios están compilados (`npm run build`), sincronizados en GitHub e activos na versión web en produción:
+🔗 **[https://anta-obra.vercel.app](https://anta-obra.vercel.app)**
+
+---
+
+## Conversación #145
+
+### 👤 Usuario:
+
+Una pregunta:
+Me ha llegado este correo de google. ¿Afecta a este proyecto?
+
+Hola, Pedro:
+Te enviamos este mensaje porque tienes proyectos activos que usan herramientas para desarrolladores de Google Workspace, como APIs, servidores de Model Context Protocol (MCP) o la interfaz de línea de comandos (CLI).
+Los agentes de IA han experimentado un crecimiento sin precedentes, lo que ha generado una demanda cada vez mayor de servicios de Workspace y ha aumentado los riesgos relativos a los datos. Para cumplir nuestros compromisos de rendimiento, seguridad y privacidad, queremos ofrecer más visibilidad y control sobre cómo acceden y usan los agentes de IA los datos de Workspace.
+Como parte de esta iniciativa, en mayo [anunciamos](https://c.gle/AGSJxQyRHNm1FEjzLrI-e35qjl8M0oXyzD3Q-dL1fn_oPDTQDeS4FuLH44I1fgAj7aaUzUCGCyBWU0phZ8IqhlYS8n_rOq7pXs8Da_ISMbUrE97PP7PFSwjbfkNe7sk2yFgi5c1vMuyH5yBjmztLmtyDVbI2MP_n0TvNvjcj9QvptgH1s0wfbBlzpCZpNiCVrWT13ELSZwpzybWmmAVMBPUWZpe1_wrhlbcOfR_WnA) un modelo de uso estandarizado para nuestras herramientas para desarrolladores. Hoy [compartimos](https://c.gle/AGSJxQx79g1IqupokdbjWSs4AHZ2UpaVdaApR6NKdxn2EMMAnPz9lks-6vvNarhkaxe9W1tnlnXfZaK67qc2HtzSjJ8tMD3x2Yrkd5ESPoCK0SjGPZGiyA) más información, como los nuevos niveles de uso, la estructura de precios, la disponibilidad general de los servidores de MCP y la CLI, y las actualizaciones de las políticas para desarrolladores, junto con los próximos pasos.
+Información que debes saber
+Cambios clave:
+A partir del 24 de noviembre del 2026, las APIs de Workspace, incluidos los servidores de MCP y la CLI, tendrán dos niveles de uso, empezando por Gmail, Drive y Calendar. En los próximos meses, se actualizarán de forma similar otros mecanismos de acceso a datos.
+Nivel estándar: sin coste económico, con cuotas de uso publicadas (límites de uso).
+Nivel escalado: diseñado para proyectos que necesitan una cuota de uso más alta (límites de uso).
+A partir del 1 de abril del 2027, si seleccionas el nivel escalado, solo se te cobrará por el uso de la API o de MCP que supere las asignaciones diarias sin coste. Si no haces nada, tus proyectos pueden verse limitados a las cuotas de uso publicadas.
+Requisito de MCP: los agentes de IA o herramientas de acceso similares deben usar MCP para acceder a los datos de Workspace, en lugar de llamar directamente a las APIs REST de Workspace. La implementación técnica obligatoria comenzará el 1 de febrero del 2027. Sigue [estos pasos](https://c.gle/AGSJxQzuGQpAACputrnUY52_YLcYMDjR3x_978qWh5y1YWSPp98OUGe5IFiMSupRQXhCnR4sa739dFiK_XEI0SwsV20Hi7xI10KSdJHbXDMElJ3wu7AuGEZWVt6ulBR4ucnZKqqaJ3AjYYNg-BQB_g70auc3Wv2rHURmAccAtviZVI2shw) para usar MCP y selecciona el nivel escalado si necesitas cuotas más altas para el uso de agentes.
+Más información sobre las actualizaciones de políticas y la asistencia:
+Solicitudes de aumento de cuota: a partir del 24 de noviembre del 2026, se requerirá el nivel escalado para cualquier nueva solicitud de aumento de cuota de uso.
+Más información: puedes consultar estos detalles en nuestro [Centro de Ayuda](https://c.gle/AGSJxQy0hVKpzhZ5PhauQSJssxSwZcBIFJu2kgTX58C7S42htJiFJmy_3H_o1Q_D5ZPHuzDDAE426tb0bC_0dhFQqvWizaMozGINXHFwmXyUGgHE1u6uxnr4iCZkRXhvZLOkXXTIt4ss5AjwB4BEw7J1ZeDugCV4BLXlkfs04k5y).
+Términos de la IA de Workspace:
+Para respaldar estos cambios, también vamos a introducir nuestra [Adenda de Herramientas de IA de Workspace](https://c.gle/AGSJxQwGsZ_D4elqXPxnW3VZHkAaigEshYEpG7n9p38cN5lYCw7z_jltN4yJN082NTWpvKsd3eVQ1P4Nm2tASHKttS80zppAx42vliz2X5MHcAHYv6-BZ6M1zVCvplnj0Veq8ZuexahWQyrY). Además del requisito de MCP, los términos incluyen lo siguiente:
+Prohibiciones sobre el uso de agentes de IA y otras herramientas de acceso para llevar a cabo determinadas actividades que podrían suponer riesgos de seguridad, como almacenar ciertos datos derivados del uso de APIs de Workspace durante periodos prolongados o usar agentes de IA para raspar datos de APIs de Workspace.
+Una renuncia de responsabilidad con respecto a los daños que puedan causar los agentes de IA de terceros u otras herramientas para acceder a los servicios de Workspace a través de APIs u otros puntos de acceso.
+Exclusiones de la cuota de asistencia: si eres cliente del equipo de Asistencia de Google Cloud, las APIs de Workspace se excluirán del cálculo de la cuota variable de asistencia hasta diciembre del 2027 como mínimo. Cualquier cambio se comunicará con un preaviso de al menos 90 días. Para conocer las opciones que tienes, consulta los [paquetes de asistencia de Google Cloud](https://c.gle/AGSJxQyJPfu3EXdnuqgi8JnQI7Nk14Hn3vaXYLBytJV6s_BRQh8LmBuc2JzvIbKs0xcYsDc9v5zJwe09iUfKpq9sEhz16W3SzBVoxjomNqqMz6hKzWIOrc8pHJXK1AuSYw).
+Qué debes hacer
+Acciones necesarias:
+Revisa los términos: revisa la nueva [Adenda de Herramientas de IA de Workspace](https://c.gle/AGSJxQwGsZ_D4elqXPxnW3VZHkAaigEshYEpG7n9p38cN5lYCw7z_jltN4yJN082NTWpvKsd3eVQ1P4Nm2tASHKttS80zppAx42vliz2X5MHcAHYv6-BZ6M1zVCvplnj0Veq8ZuexahWQyrY).
+Comprueba el uso de las herramientas: comprueba si tus proyectos usan agentes de IA para acceder a los datos de Workspace. Si es así, planifica el cambio de las APIs REST a MCP. Para obtener más información, consulta el artículo [Configurar los servidores de MCP de Google Workspace](https://c.gle/AGSJxQzuGQpAACputrnUY52_YLcYMDjR3x_978qWh5y1YWSPp98OUGe5IFiMSupRQXhCnR4sa739dFiK_XEI0SwsV20Hi7xI10KSdJHbXDMElJ3wu7AuGEZWVt6ulBR4ucnZKqqaJ3AjYYNg-BQB_g70auc3Wv2rHURmAccAtviZVI2shw).
+Comprueba los niveles de uso: consulta tu uso en el nuevo [Panel de control para desarrolladores de uso de APIs de Workspace](https://c.gle/AGSJxQyECVQitmw4FhB0SBnhbbLZFGIeZKSZ2JVc7yf4fD8JtMDVX105F9QiqGVszwu8r1CUTg-vZ7duy6h5WIfYbY1lcRoZ353A6a2-P6Khk5h32tuIbK2RufJHGnrUhjVLW_MkPngJVU6edLTmUw8bkdM6VVtj3w). En este panel de control se muestra el uso de cada proyecto en relación con los límites de uso estándar, junto con los costes estimados. Si todos los proyectos están dentro de los límites, no tienes que hacer nada. La implementación técnica obligatoria comenzará el 1 de febrero del 2027.
+Gestiona los proyectos que superen los límites: si tu proyecto supera los límites del nivel estándar, sigue los pasos que se indican en este [artículo del Centro de Ayuda](https://c.gle/AGSJxQyVj1_DxJXjq9ryBVWNP5BlZ-I4Z2vBPgXZf0SohM3fq_nJIiXXAgEyryOg0PbGwKxIcxPcCDbeMMRRrrz25yWh5dRUOm3j6CNTNH9gUgkirG-w4FiF95_dw1beO_f_Lli0V4o0_qwEyWtMz-6KQmJWYq2mcMr6mMEoJIDTXAmryLa_Co8gKT6Qg6k).
+Mantén los límites actuales: si tus proyectos ya tienen límites de uso más altos, sigue los mismos pasos que se indican arriba para mantenerlos.
+Plazos:
+Si no tomas ninguna medida antes del 1 de abril del 2027, los límites de tus proyectos cambiarán automáticamente a los límites de uso del nivel estándar sin coste adicional.
+Clientes o cuentas afectados:
+A continuación te indicamos tus proyectos afectados:
+gen-lang-client-0779098551
+gen-lang-client-0779098551
+gen-lang-client-0779098551
+Estamos aquí para ayudarte
+Consulta tu uso en el nuevo [Panel de control para desarrolladores de uso de APIs de Workspace](https://c.gle/AGSJxQyECVQitmw4FhB0SBnhbbLZFGIeZKSZ2JVc7yf4fD8JtMDVX105F9QiqGVszwu8r1CUTg-vZ7duy6h5WIfYbY1lcRoZ353A6a2-P6Khk5h32tuIbK2RufJHGnrUhjVLW_MkPngJVU6edLTmUw8bkdM6VVtj3w). Para obtener más información sobre los límites de uso y los precios, consulta el [Centro de Ayuda](https://c.gle/AGSJxQy0hVKpzhZ5PhauQSJssxSwZcBIFJu2kgTX58C7S42htJiFJmy_3H_o1Q_D5ZPHuzDDAE426tb0bC_0dhFQqvWizaMozGINXHFwmXyUGgHE1u6uxnr4iCZkRXhvZLOkXXTIt4ss5AjwB4BEw7J1ZeDugCV4BLXlkfs04k5y).
+Gracias por elegir Google Cloud.
+El equipo de Google Cloud
+
+### 🤖 Antigravity:
+
+**No, no afecta en absoluto a ANTA OBRA.**
+
+### ¿Por qué te ha llegado ese correo?
+- El proyecto `gen-lang-client-0779098551` es el proyecto automático de Google Cloud que crea **Google AI Studio** al generar claves de Gemini (por eso el prefijo `gen-lang-client-`).
+- Sin embargo, **este aviso de Google aplica exclusivamente a las APIs de Google Workspace** (**Gmail, Google Drive y Google Calendar**).
+
+### ¿Qué usa realmente ANTA OBRA?
+He revisado todo el código del proyecto y **ANTA OBRA no llama a ninguna API de Google Workspace** (ni Gmail, ni Drive, ni Calendar):
+- La única API de Google que usa la aplicación es la **API de Gemini** (`generativelanguage.googleapis.com`) en [aiAssistant.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/utils/aiAssistant.js#L790) y [settings.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/settings.js#L333) para el asistente de dictado/documentos, que **no forma parte de Google Workspace**.
+
+### ¿Tienes que hacer algo?
+- **Para ANTA OBRA:** Nada. Seguirá funcionando exactamente igual y **no se te cobrará nada** (el propio correo confirma que, si no haces nada, pasa al nivel estándar gratuito automáticamente).
+- **Solo tenlo en cuenta si** estás usando ese mismo proyecto `gen-lang-client-0779098551` en **otro proyecto o automatización aparte** que sí lea o escriba en tu Gmail, Google Drive o Google Calendar. Si no, puedes ignorar el correo con total tranquilidad.
+
+---
+
+## Conversación #146
+
+### 👤 Usuario:
+
+Perfecto gracias.
+Por cierto, la API de Gemini que estamos usando es a través de mi cuenta pgarat@gmail.com ¿no es cierto?
+¿Podría cambiar la API en cuanquier momento a otra cuenta?
+
+### 🤖 Antigravity:
+
+*(Instrucción agrupada / procesada en la siguiente respuesta)*
+
+---
+
+## Conversación #147
+
+### 👤 Usuario:
+
+VAle.
+API KEY: [REDACTED_API_KEY]
+VAmos a poder configurarla en Configuración / Axustes pero desde el acceso de Admin
+
+### 🤖 Antigravity:
+
+**Si, todas estas cuestións foron corrixidas, verificadas e despregadas en produción.**
+
+Velaquí o detalle exacto de cada un dos puntos correspondentes ás capturas:
+
+---
+
+### 1. Espazo de firma individual para cada persoa (Captura 1)
+- **Problema orixinal:** No caixetín de *Dirección de Obra (DO)* aparecían tres nomes xuntos cunha soa liña de firma.
+- **Solución aplicada:**
+  - Tanto na vista previa oficial ([`informeSemanalPrint.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/informeSemanalPrint.js)) como no xerador Word / PDF ([`generar_informe_semanal.py`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/py/generar_informe_semanal.py)), desdóbranse as persoas e créase **un caixetín e liña de sinatura individualizada para cada persoa** (DO e DE), evitando que compartan espazo.
+
+---
+
+### 2. Botón "Eliminar" no Dashboard de Informes Semanais (Captura 2)
+- **Problema orixinal:** O botón *Borrar* non respondía ao facer clic.
+- **Solución aplicada:** 
+  - Corrixiuse a chamada interna que apuntaba a un diálogo antigo non definido e substituíuse por `modal.confirmDelete({...})` con `e.stopPropagation()`.
+  - Agora amosa a fiestra emerxente estándar de confirmación en vermello e borra o informe semanal tanto de `localStorage` como da base de datos, refrescando a táboa ao instante.
+
+---
+
+### 3. Botóns estándar nas Notas con iconas SVG (Capturas 3 e 4)
+- **Problema orixinal:** A táboa de Notas tiña botóns planos de texto sen o deseño e iconografía do resto de táboas.
+- **Solución aplicada:**
+  - Actualizouse a táboa de Notas en [`expedienteView.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/expedienteView.js) para empregar o mesmo estilo que *Reunións de obra*:
+    - **`Ver / PDF`** (con icona de impresora oficial)
+    - **`Editar`** (con icona de lapis)
+    - **`Copiar`** (con icona de duplicar)
+    - **`Eliminar`** (con icona de papeleira e ton de perigo)
+
+---
+
+### 4. Novo estado das Notas: "Pendiente" e "Resolta"
+- **Solución aplicada:**
+  - Engadiuse o campo de estado en toda a cadea de persistencia ([`db.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/db.js)):
+    - `🟡 Pendiente`
+    - `🟢 Resolta`
+  - Incorpórase selector de estado na fiestra de creación/edición de notas, distintivos visuais na táboa e nas tarxetas, e filtros rápidos na barra superior (`Todas`, `Pendientes`, `Resolte`).
+
+---
+
+### 5. Impresión de Notas: cabeceira "NOTA Nº X" e sen firmas (Captura 5)
+- **Problema orixinal:** Na impresión aparecía "CADERNO DE BITÁCORA" e un bloque de dilixencia de firmas con liñas que non procedían para unha nota.
+- **Solución aplicada en [`printNota.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/utils/printNota.js):**
+  - **Cabeceira:** Substituíuse "CADERNO DE BITÁCORA" polo caixetín estándar **`NOTA Nº X`** coa súa numeración correlativa oficial e data.
+  - **Sinaturas:** Eliminouse por completo o bloque de firmas inferior para que a nota quede limpa como documento áxil de constancia e orde interna.
+
+---
+
+Tódolos cambios están compilados (`npm run build`), sincronizados en GitHub e activos na versión web en produción:
+🔗 **[https://anta-obra.vercel.app](https://anta-obra.vercel.app)**
+
+---
+
+## Conversación #148
+
+### 👤 Usuario:
+
+En la zona que te marco, quiero tener una opción de renumerar automáticamente todos los tipos de documentos (visitas, reuniones, informes y notas), en función de la fecha de cada uno.
+Quiero que salga un cuadro flotante de confirmación (algo como ¿Estás seguro de...?). 
+Quiero que en ese cuadro de confirmación salga una advertencia diciendo que aquellos documentos que no estén en estado Borrador o pendientes no se renumerarán.
+El número de inicio de renumneracións será el primero disponible, en función de documentos cerrados. Es decir, si la última visita de obra cerrada es la nº5, se renumerarán a partir del n6º
+
+### 🤖 Antigravity:
+
+*(Instrucción agrupada / procesada en la siguiente respuesta)*
+
+---
+
