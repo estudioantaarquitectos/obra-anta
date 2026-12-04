@@ -6,7 +6,7 @@
 import { auth } from '../auth.js';
 import { db } from '../db.js';
 import { showToast } from '../modal.js';
-import logoImg from '../../../LOGO_200px.png';
+import { getBrandLogoUrl } from '../utils/brandLogo.js';
 
 export function renderLogin(container, router) {
   container.innerHTML = `
@@ -16,7 +16,7 @@ export function renderLogin(container, router) {
         <!-- Header Branding (Captura 2) -->
         <div style="padding: 2.75rem 2rem 1.75rem; display: flex; flex-direction: column; align-items: center; text-align: center; border-bottom: 1px solid #f1f5f9; background: #ffffff;">
           <div style="margin-bottom: 0.75rem;">
-            <img src="${logoImg}" alt="ANTA Arquitectos" style="width: 215px; max-width: 100%; height: auto; display: block;" />
+            <img src="${getBrandLogoUrl()}" alt="ANTA Arquitectos" style="width: 215px; max-width: 100%; height: auto; display: block;" />
           </div>
           <div style="background-color: #1e293b; color: #ffffff; border-radius: 6px; text-align: center; padding: 5px 22px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); line-height: 1.2; user-select: none;">
             SEGUIMIENTO DE OBRA

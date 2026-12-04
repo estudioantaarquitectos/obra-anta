@@ -5649,3 +5649,132 @@ El número de inicio de renumneracións será el primero disponible, en función
 
 ---
 
+## Conversación #149
+
+### 👤 Usuario:
+
+VAle.
+API KEY: [REDACTED_API_KEY]
+VAmos a poder configurarla en Configuración / Axustes pero desde el acceso de Admin
+
+### 🤖 Antigravity:
+
+**Si, todas estas cuestións foron corrixidas, verificadas e despregadas en produción.**
+
+Velaquí o detalle exacto de cada un dos puntos correspondentes ás capturas:
+
+---
+
+### 1. Espazo de firma individual para cada persoa (Captura 1)
+- **Problema orixinal:** No caixetín de *Dirección de Obra (DO)* aparecían tres nomes xuntos cunha soa liña de firma.
+- **Solución aplicada:**
+  - Tanto na vista previa oficial ([`informeSemanalPrint.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/informeSemanalPrint.js)) como no xerador Word / PDF ([`generar_informe_semanal.py`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/py/generar_informe_semanal.py)), desdóbranse as persoas e créase **un caixetín e liña de sinatura individualizada para cada persoa** (DO e DE), evitando que compartan espazo.
+
+---
+
+### 2. Botón "Eliminar" no Dashboard de Informes Semanais (Captura 2)
+- **Problema orixinal:** O botón *Borrar* non respondía ao facer clic.
+- **Solución aplicada:** 
+  - Corrixiuse a chamada interna que apuntaba a un diálogo antigo non definido e substituíuse por `modal.confirmDelete({...})` con `e.stopPropagation()`.
+  - Agora amosa a fiestra emerxente estándar de confirmación en vermello e borra o informe semanal tanto de `localStorage` como da base de datos, refrescando a táboa ao instante.
+
+---
+
+### 3. Botóns estándar nas Notas con iconas SVG (Capturas 3 e 4)
+- **Problema orixinal:** A táboa de Notas tiña botóns planos de texto sen o deseño e iconografía do resto de táboas.
+- **Solución aplicada:**
+  - Actualizouse a táboa de Notas en [`expedienteView.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/expedienteView.js) para empregar o mesmo estilo que *Reunións de obra*:
+    - **`Ver / PDF`** (con icona de impresora oficial)
+    - **`Editar`** (con icona de lapis)
+    - **`Copiar`** (con icona de duplicar)
+    - **`Eliminar`** (con icona de papeleira e ton de perigo)
+
+---
+
+### 4. Novo estado das Notas: "Pendiente" e "Resolta"
+- **Solución aplicada:**
+  - Engadiuse o campo de estado en toda a cadea de persistencia ([`db.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/db.js)):
+    - `🟡 Pendiente`
+    - `🟢 Resolta`
+  - Incorpórase selector de estado na fiestra de creación/edición de notas, distintivos visuais na táboa e nas tarxetas, e filtros rápidos na barra superior (`Todas`, `Pendientes`, `Resolte`).
+
+---
+
+### 5. Impresión de Notas: cabeceira "NOTA Nº X" e sen firmas (Captura 5)
+- **Problema orixinal:** Na impresión aparecía "CADERNO DE BITÁCORA" e un bloque de dilixencia de firmas con liñas que non procedían para unha nota.
+- **Solución aplicada en [`printNota.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/utils/printNota.js):**
+  - **Cabeceira:** Substituíuse "CADERNO DE BITÁCORA" polo caixetín estándar **`NOTA Nº X`** coa súa numeración correlativa oficial e data.
+  - **Sinaturas:** Eliminouse por completo o bloque de firmas inferior para que a nota quede limpa como documento áxil de constancia e orde interna.
+
+---
+
+Tódolos cambios están compilados (`npm run build`), sincronizados en GitHub e activos na versión web en produción:
+🔗 **[https://anta-obra.vercel.app](https://anta-obra.vercel.app)**
+
+---
+
+## Conversación #150
+
+### 👤 Usuario:
+
+Lee el archivo readme para ver los últimos cambios
+
+### 🤖 Antigravity:
+
+He leído [README.md](file:///f:/Onedrive/ANTIGRAVITY/MPC/README.md). El proyecto describe un **Servidor MCP para ZWCAD 2024 Pro** conectado en tiempo real mediante la API COM de Windows.
+
+### Resumen del estado actual en el README
+
+* **Características actuales**:
+  * **Conexión en vivo** con la ventana y el dibujo activo de ZWCAD 2024 Pro.
+  * **Herramientas de acotación**: `zwcad_add_smart_dimension`, `zwcad_add_linear_dimension`, `zwcad_dimension_area`, `zwcad_auto_dimension_line_by_handle` y `zwcad_add_radial_dimension`.
+  * **Inspección del dibujo**: `zwcad_get_drawing_info`, `zwcad_list_layers`, `zwcad_list_dimstyles` y `zwcad_get_recent_entities`.
+  * **Dibujo y comandos**: `zwcad_draw_line`, `zwcad_draw_rectangle`, `zwcad_send_command` (órdenes o scripts LISP) y `zwcad_zoom_extents`.
+* **Estructura del proyecto**:
+  * `server.py`: Servidor MCP con transporte `stdio`.
+  * `src/zwcad_bridge.py`: Controlador COM para ZWCAD 2024 Pro.
+  * `src/office_bridge.py`: Base preparada para futura integración con Word y Excel.
+  * `pyproject.toml` y `.venv/`: Dependencias (`mcp >= 2.0`, `pywin32`) gestionadas con `uv`.
+* **Ejecución y configuración**:
+  * Arranque mediante `uv run python server.py`, ejemplo de prueba rápida en Python y configuración JSON para clientes MCP (Claude Desktop, Antigravity o Cursor).
+* **Próximos pasos (Word y Excel)**:
+  * **Excel**: Importar tablas de coordenadas/mediciones para dibujar en ZWCAD o exportar listas de cotas.
+  * **Word**: Insertar resúmenes, especificaciones técnicas y mediciones extraídas del DWG en informes.
+
+---
+
+## Conversación #151
+
+### 👤 Usuario:
+
+Vale. Vamos allá:
+El archiuvo que tengo abierto en ZWCAD tiene una capa N_NHV_cotas. 
+Quiero que hagas una capa nueva llamada N_NHV_lineas , con el mismo color que  N_NHV_cotas, en la que pases todo de la capa  N_NHV_cotas que no sean cotas.
+
+### 🤖 Antigravity:
+
+Hecho en el dibujo activo (`24_005_PLANOS DE VENTA.dwg`):
+
+- **Capa creada**: `N_NHV_lineas` con el mismo color que `N_NHV_Cotas` (color ACI `1` / rojo, tipo de línea `Continuous`).
+- **Entidades movidas a `N_NHV_lineas`**: **72** entidades (todo lo que no era `DIMENSION`):
+  - `LINE`: 15
+  - `ARC`: 18
+  - `CIRCLE`: 5
+  - `MTEXT`: 16
+  - `INSERT`: 18
+- **Entidades restantes en `N_NHV_Cotas`**: **326** cotas (`DIMENSION`).
+
+---
+
+## Conversación #152
+
+### 👤 Usuario:
+
+Estas dos tablas son iguales, necesito que la izquierda haga referencia a la 2ª planta y la de la derecha a la 3ª,incluyendo el nombre de los elementos y referencias
+
+### 🤖 Antigravity:
+
+*(Instrucción agrupada / procesada en la siguiente respuesta)*
+
+---
+

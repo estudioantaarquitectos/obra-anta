@@ -20,7 +20,7 @@ import { renderAgentes } from './views/agentes.js';
 import { renderSettings } from './views/settings.js';
 import { modal, showToast } from './modal.js';
 import { isSupabaseConfigured } from './supabaseClient.js';
-import logoImg from '../../LOGO_200px.png';
+import { getBrandLogoUrl } from './utils/brandLogo.js';
 
 class AppRouter {
   constructor() {
@@ -301,7 +301,7 @@ class AppRouter {
           <div class="sidebar-header">
             <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
               <a href="javascript:void(0)" class="sidebar-brand" id="brand-logo-link" title="ANTA OBRA - Inicio">
-                <img src="${logoImg}" alt="ANTA OBRA" class="sidebar-logo-img" />
+                <img src="${getBrandLogoUrl()}" alt="ANTA OBRA" class="sidebar-logo-img" />
               </a>
               <button class="mobile-nav-toggle" id="btn-close-sidebar" style="display: none;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
