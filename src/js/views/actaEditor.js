@@ -592,7 +592,7 @@ export function renderActaEditor(container, router, params = {}) {
                       </div>
                       <div class="photo-meta-body">
                         <div>
-                          <label class="form-hint" style="margin-bottom: 2px; display: block;">Fecha de la foto:</label>
+                          <label class="form-hint" style="margin-bottom: 2px; display: block;">Fecha de la foto (por defecto, la de la visita):</label>
                           <input type="date" class="form-control photo-date-input" value="${foto.fecha || actaData.fecha}" />
                         </div>
                         <div>
@@ -1466,10 +1466,12 @@ export function renderActaEditor(container, router, params = {}) {
       for (const file of imgFiles) {
         try {
           const compressedUrl = await db.compressImage(file);
+          const visitFecha = container.querySelector('#input-fecha')?.value || actaData.fecha || new Date().toISOString().split('T')[0];
           actaData.fotos.push({
             id: `foto-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
             url: compressedUrl,
-            fecha: actaData.fecha || new Date().toISOString().split('T')[0],
+            fecha: visitFecha,
+            fechaManual: false,
             descripcion: '',
             categoria: 'Obra'
           });
@@ -1504,17 +1506,47 @@ export function renderActaEditor(container, router, params = {}) {
       };
     }
 
+    // Sincronizar automáticamente los pies de foto cuando cambia la fecha de la visita
+    const visitDateInput = container.querySelector('#input-fecha');
+    if (visitDateInput) {
+      const syncPhotosWithVisitDate = () => {
+        const oldDate = actaData.fecha || '';
+        const newDate = visitDateInput.value || '';
+        actaData.fecha = newDate;
+        if (!newDate || !Array.isArray(actaData.fotos)) return;
+        actaData.fotos.forEach((foto, idx) => {
+          if (!foto) return;
+          if (foto.fechaManual !== true || (oldDate && foto.fecha === oldDate)) {
+            foto.fecha = newDate;
+            foto.fechaManual = false;
+            const card = container.querySelector(`#photos-grid .photo-card[data-index="${idx}"]`);
+            const dInp = card?.querySelector('.photo-date-input');
+            if (dInp && dInp.value !== newDate) {
+              dInp.value = newDate;
+            }
+          }
+        });
+        window.__antaEditorDirty = true;
+      };
+      visitDateInput.onchange = syncPhotosWithVisitDate;
+      visitDateInput.oninput = syncPhotosWithVisitDate;
+    }
+
     // Sincronización en vivo de fecha y descripción de fotos
     container.querySelectorAll('#photos-grid .photo-card').forEach(card => {
       const idx = parseInt(card.dataset.index, 10);
       const dInp = card.querySelector('.photo-date-input');
       const descInp = card.querySelector('.photo-desc-input');
       if (dInp) {
-        dInp.oninput = () => {
+        const onManualPhotoDate = () => {
           if (actaData.fotos && actaData.fotos[idx]) {
+            const currentVisitDate = container.querySelector('#input-fecha')?.value || actaData.fecha || '';
             actaData.fotos[idx].fecha = dInp.value;
+            actaData.fotos[idx].fechaManual = Boolean(dInp.value && currentVisitDate && dInp.value !== currentVisitDate);
           }
         };
+        dInp.oninput = onManualPhotoDate;
+        dInp.onchange = onManualPhotoDate;
       }
       if (descInp) {
         descInp.oninput = () => {

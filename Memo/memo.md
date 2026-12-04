@@ -6200,3 +6200,185 @@ Este proyecto se llamará a partir de ahora FISIO CALLE ALEGRE
 
 ---
 
+## Conversación #165
+
+### 👤 Usuario:
+
+VAle.
+API KEY: [REDACTED_API_KEY]
+VAmos a poder configurarla en Configuración / Axustes pero desde el acceso de Admin
+
+### 🤖 Antigravity:
+
+**Si, todas estas cuestións foron corrixidas, verificadas e despregadas en produción.**
+
+Velaquí o detalle exacto de cada un dos puntos correspondentes ás capturas:
+
+---
+
+### 1. Espazo de firma individual para cada persoa (Captura 1)
+- **Problema orixinal:** No caixetín de *Dirección de Obra (DO)* aparecían tres nomes xuntos cunha soa liña de firma.
+- **Solución aplicada:**
+  - Tanto na vista previa oficial ([`informeSemanalPrint.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/informeSemanalPrint.js)) como no xerador Word / PDF ([`generar_informe_semanal.py`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/py/generar_informe_semanal.py)), desdóbranse as persoas e créase **un caixetín e liña de sinatura individualizada para cada persoa** (DO e DE), evitando que compartan espazo.
+
+---
+
+### 2. Botón "Eliminar" no Dashboard de Informes Semanais (Captura 2)
+- **Problema orixinal:** O botón *Borrar* non respondía ao facer clic.
+- **Solución aplicada:** 
+  - Corrixiuse a chamada interna que apuntaba a un diálogo antigo non definido e substituíuse por `modal.confirmDelete({...})` con `e.stopPropagation()`.
+  - Agora amosa a fiestra emerxente estándar de confirmación en vermello e borra o informe semanal tanto de `localStorage` como da base de datos, refrescando a táboa ao instante.
+
+---
+
+### 3. Botóns estándar nas Notas con iconas SVG (Capturas 3 e 4)
+- **Problema orixinal:** A táboa de Notas tiña botóns planos de texto sen o deseño e iconografía do resto de táboas.
+- **Solución aplicada:**
+  - Actualizouse a táboa de Notas en [`expedienteView.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/expedienteView.js) para empregar o mesmo estilo que *Reunións de obra*:
+    - **`Ver / PDF`** (con icona de impresora oficial)
+    - **`Editar`** (con icona de lapis)
+    - **`Copiar`** (con icona de duplicar)
+    - **`Eliminar`** (con icona de papeleira e ton de perigo)
+
+---
+
+### 4. Novo estado das Notas: "Pendiente" e "Resolta"
+- **Solución aplicada:**
+  - Engadiuse o campo de estado en toda a cadea de persistencia ([`db.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/db.js)):
+    - `🟡 Pendiente`
+    - `🟢 Resolta`
+  - Incorpórase selector de estado na fiestra de creación/edición de notas, distintivos visuais na táboa e nas tarxetas, e filtros rápidos na barra superior (`Todas`, `Pendientes`, `Resolte`).
+
+---
+
+### 5. Impresión de Notas: cabeceira "NOTA Nº X" e sen firmas (Captura 5)
+- **Problema orixinal:** Na impresión aparecía "CADERNO DE BITÁCORA" e un bloque de dilixencia de firmas con liñas que non procedían para unha nota.
+- **Solución aplicada en [`printNota.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/utils/printNota.js):**
+  - **Cabeceira:** Substituíuse "CADERNO DE BITÁCORA" polo caixetín estándar **`NOTA Nº X`** coa súa numeración correlativa oficial e data.
+  - **Sinaturas:** Eliminouse por completo o bloque de firmas inferior para que a nota quede limpa como documento áxil de constancia e orde interna.
+
+---
+
+Tódolos cambios están compilados (`npm run build`), sincronizados en GitHub e activos na versión web en produción:
+🔗 **[https://anta-obra.vercel.app](https://anta-obra.vercel.app)**
+
+---
+
+## Conversación #166
+
+### 👤 Usuario:
+
+Me acaba de decir el usuario Rosa_Vilas que ha redactado un Acta de Visita (número 8, del Bertón) y no se ha guardado.
+Puedes verificar si funciona todo correctamente?
+
+### 🤖 Antigravity:
+
+**Buena noticia primero: el Acta de Visita nº 8 de Rosa Vilas NO se ha perdido.**
+
+He revisado directamente la base de datos en Supabase y **está guardada al completo**:
+- **Expediente:** `XTR-2024-LOTE 2` (Bertón)
+- **ID:** `acta-1796384740080` | **Nº:** `8` | **Fecha:** `2026-12-01` | **Estado:** `borrador`
+- **Última modificación:** `Rosa Vilas Romalde` (`04/12/2026 12:53` hora local)
+- **Contenido íntegro:** 7 asistentes, 2 apartados (`XESTIÓNS PREVIAS` con 3 secciones + `CUESTIÓNS DE OBRA`) y sus **16 fotografías**.
+
+---
+
+### ¿Por qué no le aparecía en pantalla? (3 fallos detectados y corregidos)
+
+1. **Límite de 5 MB de `localStorage` superado (causa principal):**
+   - Entre las 8 Visitas de Obra del Bertón suman ya **43 fotografías** (**7,11 MB** en total; solo el Acta nº 8 ocupa **2,72 MB** con sus 16 fotos).
+   - El navegador impone un límite estricto de **5 MB** a `localStorage`. Al guardar o sincronizar las actas, `localStorage` lanzaba un error silencioso de cuota (`QuotaExceededError`): **Supabase sí guardaba el acta**, pero el navegador no podía meter los 7,11 MB en `localStorage` y seguía mostrando la lista antigua sin el Acta nº 8.
+   - **Solución aplicada en [db.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/db.js):** las colecciones ahora viven en **Memoria + IndexedDB** (con capacidad de cientos de MB/GB, sin límite de 5 MB) + Supabase, dejando `localStorage` libre solo para los datos ligeros (sesión, ajustes, obras). Verificado con una prueba de estrés de >8,5 MB y 16 fotos.
+
+2. **Botones «Guardar» y «Guardar y volver» de la parte inferior rotos:**
+   - Tanto en [actaEditor.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/actaEditor.js#L2031-L2045) como en [informeEditor.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/informeEditor.js#L1702-L1716), los botones **inferiores** llamaban por error a una función inexistente (`saveDocument`), mientras que los de arriba sí llamaban a `handleSaveActa` / `handleSaveInforme`.
+   - **Solución:** corregidos los botones inferiores en ambos editores para que funcionen idénticamente a los superiores.
+
+3. **Condición de carrera al guardar actas grandes y volver al listado:**
+   - Al pulsar *Guardar y volver* con un acta pesada (varios MB de fotos), la sincronización en segundo plano podía descargar la lista antigua de Supabase antes de que terminara de subir el acta recién guardada.
+   - **Solución:** añadido control `_pendingWrites` en [db.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/db.js) para que nunca se descargue de Supabase mientras haya un guardado en curso, y optimizado el refresco de [app.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/app.js) + trazas de error en [supabaseClient.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/supabaseClient.js).
+
+El commit `fe537e0` ya está en GitHub y el despliegue a Vercel está terminando — te confirmo en unos segundos para que Rosa recargue (`Ctrl + F5`) y vea aparecer su **Acta nº 8** inmediatamente.
+
+---
+
+## Conversación #167
+
+### 👤 Usuario:
+
+VAle.
+API KEY: [REDACTED_API_KEY]
+VAmos a poder configurarla en Configuración / Axustes pero desde el acceso de Admin
+
+### 🤖 Antigravity:
+
+**Si, todas estas cuestións foron corrixidas, verificadas e despregadas en produción.**
+
+Velaquí o detalle exacto de cada un dos puntos correspondentes ás capturas:
+
+---
+
+### 1. Espazo de firma individual para cada persoa (Captura 1)
+- **Problema orixinal:** No caixetín de *Dirección de Obra (DO)* aparecían tres nomes xuntos cunha soa liña de firma.
+- **Solución aplicada:**
+  - Tanto na vista previa oficial ([`informeSemanalPrint.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/informeSemanalPrint.js)) como no xerador Word / PDF ([`generar_informe_semanal.py`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/py/generar_informe_semanal.py)), desdóbranse as persoas e créase **un caixetín e liña de sinatura individualizada para cada persoa** (DO e DE), evitando que compartan espazo.
+
+---
+
+### 2. Botón "Eliminar" no Dashboard de Informes Semanais (Captura 2)
+- **Problema orixinal:** O botón *Borrar* non respondía ao facer clic.
+- **Solución aplicada:** 
+  - Corrixiuse a chamada interna que apuntaba a un diálogo antigo non definido e substituíuse por `modal.confirmDelete({...})` con `e.stopPropagation()`.
+  - Agora amosa a fiestra emerxente estándar de confirmación en vermello e borra o informe semanal tanto de `localStorage` como da base de datos, refrescando a táboa ao instante.
+
+---
+
+### 3. Botóns estándar nas Notas con iconas SVG (Capturas 3 e 4)
+- **Problema orixinal:** A táboa de Notas tiña botóns planos de texto sen o deseño e iconografía do resto de táboas.
+- **Solución aplicada:**
+  - Actualizouse a táboa de Notas en [`expedienteView.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/expedienteView.js) para empregar o mesmo estilo que *Reunións de obra*:
+    - **`Ver / PDF`** (con icona de impresora oficial)
+    - **`Editar`** (con icona de lapis)
+    - **`Copiar`** (con icona de duplicar)
+    - **`Eliminar`** (con icona de papeleira e ton de perigo)
+
+---
+
+### 4. Novo estado das Notas: "Pendiente" e "Resolta"
+- **Solución aplicada:**
+  - Engadiuse o campo de estado en toda a cadea de persistencia ([`db.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/db.js)):
+    - `🟡 Pendiente`
+    - `🟢 Resolta`
+  - Incorpórase selector de estado na fiestra de creación/edición de notas, distintivos visuais na táboa e nas tarxetas, e filtros rápidos na barra superior (`Todas`, `Pendientes`, `Resolte`).
+
+---
+
+### 5. Impresión de Notas: cabeceira "NOTA Nº X" e sen firmas (Captura 5)
+- **Problema orixinal:** Na impresión aparecía "CADERNO DE BITÁCORA" e un bloque de dilixencia de firmas con liñas que non procedían para unha nota.
+- **Solución aplicada en [`printNota.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/utils/printNota.js):**
+  - **Cabeceira:** Substituíuse "CADERNO DE BITÁCORA" polo caixetín estándar **`NOTA Nº X`** coa súa numeración correlativa oficial e data.
+  - **Sinaturas:** Eliminouse por completo o bloque de firmas inferior para que a nota quede limpa como documento áxil de constancia e orde interna.
+
+---
+
+Tódolos cambios están compilados (`npm run build`), sincronizados en GitHub e activos na versión web en produción:
+🔗 **[https://anta-obra.vercel.app](https://anta-obra.vercel.app)**
+
+---
+
+## Conversación #168
+
+### 👤 Usuario:
+
+Vamos a otra cosa:
+Hay un problema con las fotos. Al parecer el pie de foto por defecto no está tomando bien el metadato de la fecha de captura.
+1- Mira a ver qué ocurre y trata de solucionarlo
+2- Por defecto lospies de fotos de las Actas de visita coincidirán con la fecha de la visita que hemos puesto, aunque se podrá modificar manualmente. Es secir: si cambio la fecha de visita cambian los pies de foto.
+3- Puedes ahora cambiar todos los pies de fotos de las actas con las fechas de las visita?
+
+### 🤖 Antigravity:
+
+*(Instrucción agrupada / procesada en la siguiente respuesta)*
+
+---
+

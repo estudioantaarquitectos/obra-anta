@@ -367,6 +367,8 @@ export async function deleteObraFromSupabase(id) {
 export async function syncActaToSupabase(acta) {
   if (!isSupabaseConfigured || !supabase || !acta) return;
   try {
+    // Evitar duplicar fotos y anexosPdf pesados dentro de `datos` (ya tienen sus columnas dedicadas)
+    const { fotos: _fotos, anexosPdf: _anexosPdf, ...lightDatos } = acta;
     const { error } = await supabase.from('actas').upsert({
       id: acta.id,
       obra_id: acta.obraId,
@@ -381,7 +383,7 @@ export async function syncActaToSupabase(acta) {
       firmas: acta.firmas || [],
       fotos: acta.fotos || [],
       anexos_pdf: acta.anexosPdf || [],
-      datos: acta
+      datos: lightDatos
     });
     if (error) {
       console.error('Error Supabase upsert actas:', error);
@@ -403,6 +405,7 @@ export async function deleteActaFromSupabase(id) {
 export async function syncInformeToSupabase(inf) {
   if (!isSupabaseConfigured || !supabase || !inf) return;
   try {
+    const { reportaxeFotografica: _rf, fotos: _f, actasPdf: _ap, anexosPdf: _anx, ...lightDatos } = inf;
     const { error } = await supabase.from('informes').upsert({
       id: inf.id,
       obra_id: inf.obraId,
@@ -422,7 +425,7 @@ export async function syncInformeToSupabase(inf) {
       actas_pdf: inf.actasPdf || [],
       anexos_pdf: inf.anexosPdf || [],
       actas_anexas_ids: inf.actasAnexasIds || [],
-      datos: inf
+      datos: lightDatos
     });
     if (error) {
       console.error('Error Supabase upsert informes:', error);

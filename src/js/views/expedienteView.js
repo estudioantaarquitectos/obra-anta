@@ -1889,14 +1889,16 @@ export function renderExpedienteView(container, router, params = {}) {
           title: 'Duplicar Acta de Obra',
           message: `¿Desexa crear a Acta nº ${nextNum} copiando o contido, apartados e asistentes da Acta nº ${src.numero}?`,
           onConfirm: () => {
+            const newFecha = new Date().toISOString().split('T')[0];
             const newActa = {
               ...JSON.parse(JSON.stringify(src)),
               id: `acta-${Date.now()}`,
               obraId: obra.id,
               numero: nextNum,
-              fecha: new Date().toISOString().split('T')[0],
+              fecha: newFecha,
               estado: 'borrador',
               firmas: [],
+              fotos: (src.fotos || []).map(f => ({ ...f, fecha: newFecha, fechaManual: false })),
               asistentes: (src.asistentes || []).map(a => ({ ...a, firmo: false, firmaBase64: null }))
             };
             db.saveActa(newActa);
@@ -2293,14 +2295,16 @@ export function renderExpedienteView(container, router, params = {}) {
           title: 'Duplicar Reunión de Obra',
           message: `¿Desexa crear a Reunión nº ${nextNum} copiando o contido, apartados e asistentes da Reunión nº ${src.numero}?`,
           onConfirm: () => {
+            const newFechaReu = new Date().toISOString().split('T')[0];
             const newReunion = {
               ...JSON.parse(JSON.stringify(src)),
               id: `reu-${Date.now()}`,
               obraId: obra.id,
               numero: nextNum,
-              fecha: new Date().toISOString().split('T')[0],
+              fecha: newFechaReu,
               estado: 'borrador',
               firmas: [],
+              fotos: (src.fotos || []).map(f => ({ ...f, fecha: newFechaReu, fechaManual: false })),
               asistentes: (src.asistentes || []).map(a => ({ ...a, firmo: false, firmaBase64: null }))
             };
             db.saveReunion(newReunion);
