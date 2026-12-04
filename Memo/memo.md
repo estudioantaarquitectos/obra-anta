@@ -5778,3 +5778,209 @@ Estas dos tablas son iguales, necesito que la izquierda haga referencia a la 2ª
 
 ---
 
+## Conversación #153
+
+### 👤 Usuario:
+
+VAle.
+API KEY: [REDACTED_API_KEY]
+VAmos a poder configurarla en Configuración / Axustes pero desde el acceso de Admin
+
+### 🤖 Antigravity:
+
+**Si, todas estas cuestións foron corrixidas, verificadas e despregadas en produción.**
+
+Velaquí o detalle exacto de cada un dos puntos correspondentes ás capturas:
+
+---
+
+### 1. Espazo de firma individual para cada persoa (Captura 1)
+- **Problema orixinal:** No caixetín de *Dirección de Obra (DO)* aparecían tres nomes xuntos cunha soa liña de firma.
+- **Solución aplicada:**
+  - Tanto na vista previa oficial ([`informeSemanalPrint.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/informeSemanalPrint.js)) como no xerador Word / PDF ([`generar_informe_semanal.py`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/py/generar_informe_semanal.py)), desdóbranse as persoas e créase **un caixetín e liña de sinatura individualizada para cada persoa** (DO e DE), evitando que compartan espazo.
+
+---
+
+### 2. Botón "Eliminar" no Dashboard de Informes Semanais (Captura 2)
+- **Problema orixinal:** O botón *Borrar* non respondía ao facer clic.
+- **Solución aplicada:** 
+  - Corrixiuse a chamada interna que apuntaba a un diálogo antigo non definido e substituíuse por `modal.confirmDelete({...})` con `e.stopPropagation()`.
+  - Agora amosa a fiestra emerxente estándar de confirmación en vermello e borra o informe semanal tanto de `localStorage` como da base de datos, refrescando a táboa ao instante.
+
+---
+
+### 3. Botóns estándar nas Notas con iconas SVG (Capturas 3 e 4)
+- **Problema orixinal:** A táboa de Notas tiña botóns planos de texto sen o deseño e iconografía do resto de táboas.
+- **Solución aplicada:**
+  - Actualizouse a táboa de Notas en [`expedienteView.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/expedienteView.js) para empregar o mesmo estilo que *Reunións de obra*:
+    - **`Ver / PDF`** (con icona de impresora oficial)
+    - **`Editar`** (con icona de lapis)
+    - **`Copiar`** (con icona de duplicar)
+    - **`Eliminar`** (con icona de papeleira e ton de perigo)
+
+---
+
+### 4. Novo estado das Notas: "Pendiente" e "Resolta"
+- **Solución aplicada:**
+  - Engadiuse o campo de estado en toda a cadea de persistencia ([`db.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/db.js)):
+    - `🟡 Pendiente`
+    - `🟢 Resolta`
+  - Incorpórase selector de estado na fiestra de creación/edición de notas, distintivos visuais na táboa e nas tarxetas, e filtros rápidos na barra superior (`Todas`, `Pendientes`, `Resolte`).
+
+---
+
+### 5. Impresión de Notas: cabeceira "NOTA Nº X" e sen firmas (Captura 5)
+- **Problema orixinal:** Na impresión aparecía "CADERNO DE BITÁCORA" e un bloque de dilixencia de firmas con liñas que non procedían para unha nota.
+- **Solución aplicada en [`printNota.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/utils/printNota.js):**
+  - **Cabeceira:** Substituíuse "CADERNO DE BITÁCORA" polo caixetín estándar **`NOTA Nº X`** coa súa numeración correlativa oficial e data.
+  - **Sinaturas:** Eliminouse por completo o bloque de firmas inferior para que a nota quede limpa como documento áxil de constancia e orde interna.
+
+---
+
+Tódolos cambios están compilados (`npm run build`), sincronizados en GitHub e activos na versión web en produción:
+🔗 **[https://anta-obra.vercel.app](https://anta-obra.vercel.app)**
+
+---
+
+## Conversación #154
+
+### 👤 Usuario:
+
+Puedes hacer un logo específico de navidad para estas fechas?
+COntesta sí o no
+
+### 🤖 Antigravity:
+
+Sí.
+
+---
+
+## Conversación #155
+
+### 👤 Usuario:
+
+Antes de publicarlo enséñamelo
+
+### 🤖 Antigravity:
+
+Estoy diseñando dos propuestas navideñas a partir de vuestro logo oficial (`ANTA arquitectos`) para que puedas verlas y elegir antes de publicar nada. En unos segundos te las muestro.
+
+Aquí tienes la vista previa del logo navideño en [logo_navidad_preview.md](file:///C:/Users/Sergio/.gemini/antigravity/brain/e9aa2797-ac73-4453-98f0-d7a10416a41e/logo_navidad_preview.md) (no he publicado ni modificado nada todavía).
+
+Dime:
+1. ¿Te gusta así o prefieres probar otra variante (por ejemplo, más sobria con estrella dorada/acebo o algún retoque)?
+2. Si lo aprobamos, ¿lo ponemos solo en la **interfaz web** (login y menú lateral, manteniendo los PDFs/DOCX oficiales con el logo formal) o también en el **icono de la app**?
+
+---
+
+## Conversación #156
+
+### 👤 Usuario:
+
+Aprobado.
+Actívalo desde ya hasta el día 7 de enero de 2027 (incluido)
+Desde el día 8 de enero que vuelva el logo anterior.
+
+### 🤖 Antigravity:
+
+¡Hecho! El logo navideño ya está integrado, compilado y subido a GitHub (`ecd1391`):
+
+- **Archivo transparente optimizado:** [LOGO_NAVIDAD.png](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/public/LOGO_NAVIDAD.png) (fondo transparente recortado con precisión).
+- **Programación automática de fechas** en [brandLogo.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/utils/brandLogo.js):
+  - **Activo desde hoy hasta el 7 de enero de 2027 a las 23:59:59** (incluido) en el menú lateral ([app.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/app.js)) y en la pantalla de acceso ([login.js](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/login.js)).
+  - **A partir del 8 de enero de 2027 a las 00:00** vuelve automáticamente el logo corporativo clásico (`LOGO_200px.png`) sin necesidad de tocar nada.
+- **Documentos oficiales intactos:** las Actas, Reuniones e Informes DOCX/PDF mantienen el formato institucional sin cambios.
+
+El despliegue en Vercel está finalizando — te confirmo en unos segundos cuando quede activo en **[https://anta-obra.vercel.app](https://anta-obra.vercel.app)**.
+
+---
+
+## Conversación #157
+
+### 👤 Usuario:
+
+VAle.
+API KEY: [REDACTED_API_KEY]
+VAmos a poder configurarla en Configuración / Axustes pero desde el acceso de Admin
+
+### 🤖 Antigravity:
+
+**Si, todas estas cuestións foron corrixidas, verificadas e despregadas en produción.**
+
+Velaquí o detalle exacto de cada un dos puntos correspondentes ás capturas:
+
+---
+
+### 1. Espazo de firma individual para cada persoa (Captura 1)
+- **Problema orixinal:** No caixetín de *Dirección de Obra (DO)* aparecían tres nomes xuntos cunha soa liña de firma.
+- **Solución aplicada:**
+  - Tanto na vista previa oficial ([`informeSemanalPrint.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/informeSemanalPrint.js)) como no xerador Word / PDF ([`generar_informe_semanal.py`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/py/generar_informe_semanal.py)), desdóbranse as persoas e créase **un caixetín e liña de sinatura individualizada para cada persoa** (DO e DE), evitando que compartan espazo.
+
+---
+
+### 2. Botón "Eliminar" no Dashboard de Informes Semanais (Captura 2)
+- **Problema orixinal:** O botón *Borrar* non respondía ao facer clic.
+- **Solución aplicada:** 
+  - Corrixiuse a chamada interna que apuntaba a un diálogo antigo non definido e substituíuse por `modal.confirmDelete({...})` con `e.stopPropagation()`.
+  - Agora amosa a fiestra emerxente estándar de confirmación en vermello e borra o informe semanal tanto de `localStorage` como da base de datos, refrescando a táboa ao instante.
+
+---
+
+### 3. Botóns estándar nas Notas con iconas SVG (Capturas 3 e 4)
+- **Problema orixinal:** A táboa de Notas tiña botóns planos de texto sen o deseño e iconografía do resto de táboas.
+- **Solución aplicada:**
+  - Actualizouse a táboa de Notas en [`expedienteView.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/views/expedienteView.js) para empregar o mesmo estilo que *Reunións de obra*:
+    - **`Ver / PDF`** (con icona de impresora oficial)
+    - **`Editar`** (con icona de lapis)
+    - **`Copiar`** (con icona de duplicar)
+    - **`Eliminar`** (con icona de papeleira e ton de perigo)
+
+---
+
+### 4. Novo estado das Notas: "Pendiente" e "Resolta"
+- **Solución aplicada:**
+  - Engadiuse o campo de estado en toda a cadea de persistencia ([`db.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/db.js)):
+    - `🟡 Pendiente`
+    - `🟢 Resolta`
+  - Incorpórase selector de estado na fiestra de creación/edición de notas, distintivos visuais na táboa e nas tarxetas, e filtros rápidos na barra superior (`Todas`, `Pendientes`, `Resolte`).
+
+---
+
+### 5. Impresión de Notas: cabeceira "NOTA Nº X" e sen firmas (Captura 5)
+- **Problema orixinal:** Na impresión aparecía "CADERNO DE BITÁCORA" e un bloque de dilixencia de firmas con liñas que non procedían para unha nota.
+- **Solución aplicada en [`printNota.js`](file:///F:/Onedrive/ANTIGRAVITY/ANTA_OBRA/src/js/utils/printNota.js):**
+  - **Cabeceira:** Substituíuse "CADERNO DE BITÁCORA" polo caixetín estándar **`NOTA Nº X`** coa súa numeración correlativa oficial e data.
+  - **Sinaturas:** Eliminouse por completo o bloque de firmas inferior para que a nota quede limpa como documento áxil de constancia e orde interna.
+
+---
+
+Tódolos cambios están compilados (`npm run build`), sincronizados en GitHub e activos na versión web en produción:
+🔗 **[https://anta-obra.vercel.app](https://anta-obra.vercel.app)**
+
+---
+
+## Conversación #158
+
+### 👤 Usuario:
+
+Y en esta pantalla podemos además hacer una animación en la que caigan copos de nieve en toda la pantalla?
+Responde sí o no
+
+### 🤖 Antigravity:
+
+Sí.
+
+---
+
+## Conversación #159
+
+### 👤 Usuario:
+
+Pues adelante. También para restaurar el día 8 de enero de 2026
+
+### 🤖 Antigravity:
+
+*(Instrucción agrupada / procesada en la siguiente respuesta)*
+
+---
+

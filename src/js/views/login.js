@@ -6,12 +6,147 @@
 import { auth } from '../auth.js';
 import { db } from '../db.js';
 import { showToast } from '../modal.js';
-import { getBrandLogoUrl } from '../utils/brandLogo.js';
+import { getBrandLogoUrl, isChristmasLogoActive } from '../utils/brandLogo.js';
+
+function startLoginSnowfall(canvas) {
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let width = window.innerWidth;
+  let height = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let rafId = null;
+
+  const resize = () => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  resize();
+
+  const flakeCount = Math.min(72, Math.max(36, Math.floor(width / 22)));
+  const flakes = Array.from({ length: flakeCount }, (_, i) => {
+    const isCrystal = i % 3 === 0;
+    return {
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: isCrystal ? 4.5 + Math.random() * 5.5 : 1.8 + Math.random() * 3.4,
+      speedY: isCrystal ? 0.45 + Math.random() * 0.65 : 0.6 + Math.random() * 1.15,
+      swayAmp: 0.25 + Math.random() * 0.65,
+      phase: Math.random() * Math.PI * 2,
+      phaseSpeed: 0.008 + Math.random() * 0.016,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.015,
+      opacity: isCrystal ? 0.38 + Math.random() * 0.34 : 0.45 + Math.random() * 0.42,
+      isCrystal,
+      tint: i % 2 === 0 ? '100, 140, 190' : '148, 180, 218'
+    };
+  });
+
+  const drawCrystal = (f) => {
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.angle);
+    ctx.strokeStyle = `rgba(${f.tint}, ${f.opacity})`;
+    ctx.lineWidth = Math.max(0.85, f.r * 0.13);
+    ctx.lineCap = 'round';
+
+    const r = f.r;
+    const branchPos = r * 0.58;
+    const branchLen = r * 0.32;
+
+    for (let k = 0; k < 6; k++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -r);
+      ctx.moveTo(0, -branchPos);
+      ctx.lineTo(-branchLen * 0.65, -(branchPos + branchLen * 0.65));
+      ctx.moveTo(0, -branchPos);
+      ctx.lineTo(branchLen * 0.65, -(branchPos + branchLen * 0.65));
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  const drawSoftFlake = (f) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.95, f.opacity + 0.12)})`;
+    ctx.shadowColor = `rgba(${f.tint}, 0.55)`;
+    ctx.shadowBlur = 4;
+    ctx.fill();
+    ctx.lineWidth = 0.65;
+    ctx.strokeStyle = `rgba(${f.tint}, ${f.opacity * 0.65})`;
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const cleanup = () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    window.removeEventListener('resize', resize);
+  };
+
+  const renderFrame = () => {
+    if (!document.body.contains(canvas)) {
+      cleanup();
+      return;
+    }
+
+    ctx.clearRect(0, 0, width, height);
+
+    for (const f of flakes) {
+      if (!prefersReducedMotion) {
+        f.phase += f.phaseSpeed;
+        f.y += f.speedY;
+        f.x += Math.sin(f.phase) * f.swayAmp;
+        f.angle += f.spin;
+
+        if (f.y - f.r > height + 10) {
+          f.y = -f.r - 10;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width + 20) f.x = -20;
+        if (f.x < -20) f.x = width + 20;
+      }
+
+      if (f.isCrystal) {
+        drawCrystal(f);
+      } else {
+        drawSoftFlake(f);
+      }
+    }
+
+    if (!prefersReducedMotion) {
+      rafId = requestAnimationFrame(renderFrame);
+    }
+  };
+
+  window.addEventListener('resize', resize);
+  renderFrame();
+}
 
 export function renderLogin(container, router) {
+  const christmasActive = isChristmasLogoActive();
+  const bgStyle = christmasActive
+    ? 'radial-gradient(circle at 50% 20%, #f8fbff 0%, #e7f0fa 55%, #d6e4f4 100%)'
+    : 'radial-gradient(circle at 50% 25%, #ffffff 0%, #f1f5f9 60%, #e2e8f0 100%)';
+
   container.innerHTML = `
-    <div style="min-height: 100vh; width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 25%, #ffffff 0%, #f1f5f9 60%, #e2e8f0 100%); padding: 1.5rem;">
-      <div class="card" style="width: 100%; max-width: 440px; background: #ffffff; border-radius: 16px; box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.1), 0 0 1px 1px rgba(0, 0, 0, 0.04); border: 1px solid #e2e8f0; overflow: hidden; margin: auto;">
+    <div style="position: relative; min-height: 100vh; width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; background: ${bgStyle}; padding: 1.5rem; overflow: hidden;">
+      ${christmasActive ? `<canvas id="login-snow-canvas" aria-hidden="true" style="position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10;"></canvas>` : ''}
+      <div class="card" style="position: relative; z-index: 2; width: 100%; max-width: 440px; background: #ffffff; border-radius: 16px; box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.1), 0 0 1px 1px rgba(0, 0, 0, 0.04); border: 1px solid #e2e8f0; overflow: hidden; margin: auto;">
         
         <!-- Header Branding (Captura 2) -->
         <div style="padding: 2.75rem 2rem 1.75rem; display: flex; flex-direction: column; align-items: center; text-align: center; border-bottom: 1px solid #f1f5f9; background: #ffffff;">
@@ -85,6 +220,12 @@ export function renderLogin(container, router) {
       </div>
     </div>
   `;
+
+  // Start seasonal snowfall animation until Jan 7, 2027 (inclusive)
+  if (christmasActive) {
+    const snowCanvas = container.querySelector('#login-snow-canvas');
+    if (snowCanvas) startLoginSnowfall(snowCanvas);
+  }
 
   // Password toggle
   const pwdInput = container.querySelector('#login-password');
