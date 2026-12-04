@@ -2031,17 +2031,17 @@ export function renderActaEditor(container, router, params = {}) {
     // Botón Guardar inferior
     const btnSaveOnlyBottom = container.querySelector('#btn-save-acta-bottom');
     if (btnSaveOnlyBottom) {
-      btnSaveOnlyBottom.addEventListener('click', (e) => {
+      btnSaveOnlyBottom.onclick = (e) => {
         e.preventDefault();
-        saveDocument(false);
-      });
+        handleSaveActa(false);
+      };
     }
     const btnSaveAndBackBottom = container.querySelector('#btn-save-back-acta-bottom');
     if (btnSaveAndBackBottom) {
-      btnSaveAndBackBottom.addEventListener('click', (e) => {
+      btnSaveAndBackBottom.onclick = (e) => {
         e.preventDefault();
-        saveDocument(true);
-      });
+        handleSaveActa(true);
+      };
     }
 
     // Botón Guardar (permanece abierto)
@@ -2069,12 +2069,12 @@ export function renderActaEditor(container, router, params = {}) {
     };
 
     // Monitorización de cambios no documento para activar o aviso de perda de datos
-    container.addEventListener('input', () => {
+    container.oninput = () => {
       window.__antaEditorDirty = true;
-    });
-    container.addEventListener('change', () => {
+    };
+    container.onchange = () => {
       window.__antaEditorDirty = true;
-    });
+    };
   }
 
   // Initial render

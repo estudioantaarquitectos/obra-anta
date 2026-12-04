@@ -367,7 +367,7 @@ export async function deleteObraFromSupabase(id) {
 export async function syncActaToSupabase(acta) {
   if (!isSupabaseConfigured || !supabase || !acta) return;
   try {
-    await supabase.from('actas').upsert({
+    const { error } = await supabase.from('actas').upsert({
       id: acta.id,
       obra_id: acta.obraId,
       numero: parseInt(acta.numero, 10) || 1,
@@ -383,6 +383,9 @@ export async function syncActaToSupabase(acta) {
       anexos_pdf: acta.anexosPdf || [],
       datos: acta
     });
+    if (error) {
+      console.error('Error Supabase upsert actas:', error);
+    }
   } catch (e) {
     console.error('Error sincronizando acta con Supabase:', e);
   }
@@ -400,7 +403,7 @@ export async function deleteActaFromSupabase(id) {
 export async function syncInformeToSupabase(inf) {
   if (!isSupabaseConfigured || !supabase || !inf) return;
   try {
-    await supabase.from('informes').upsert({
+    const { error } = await supabase.from('informes').upsert({
       id: inf.id,
       obra_id: inf.obraId,
       numero: parseInt(inf.numero, 10) || 1,
@@ -421,6 +424,9 @@ export async function syncInformeToSupabase(inf) {
       actas_anexas_ids: inf.actasAnexasIds || [],
       datos: inf
     });
+    if (error) {
+      console.error('Error Supabase upsert informes:', error);
+    }
   } catch (e) {
     console.error('Error sincronizando informe con Supabase:', e);
   }
@@ -438,7 +444,7 @@ export async function deleteInformeFromSupabase(id) {
 export async function syncNotaToSupabase(nota) {
   if (!isSupabaseConfigured || !supabase || !nota) return;
   try {
-    await supabase.from('notas').upsert({
+    const { error } = await supabase.from('notas').upsert({
       id: nota.id,
       obra_id: nota.obraId,
       numero: parseInt(nota.numero, 10) || 1,
@@ -447,6 +453,9 @@ export async function syncNotaToSupabase(nota) {
       contenido: nota.contenido || '',
       autor: nota.autor || ''
     });
+    if (error) {
+      console.error('Error Supabase upsert notas:', error);
+    }
   } catch (e) {
     console.error('Error sincronizando nota con Supabase:', e);
   }

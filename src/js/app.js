@@ -36,15 +36,16 @@ class AppRouter {
       if (isEditorRoute && window.__antaEditorDirty) {
         return;
       }
+      const summarizeDoc = (d) => `${d.id}|${d.numero ?? ''}|${d.fecha || d.datosXerais?.dataInforme || ''}|${d.estado || ''}|${d.fechaModificacion || ''}|${(d.fotos || d.reportaxeFotografica || []).length}|${(d.apartados || []).length}`;
       const snapshot = JSON.stringify({
-        obras: db.getObras(),
-        actas: db.getActas(),
-        reuniones: db.getReuniones(),
-        informes: db.getInformes(),
-        notas: db.getNotas(),
-        agentes: db.getAgentes(),
-        users: db.getUsers(),
-        groups: db.getGroups()
+        obras: db.getObras().map(o => `${o.id}|${o.expediente}|${o.titulo}|${o.fechaModificacion || ''}|${(o.agentes || []).length}`),
+        actas: db.getActas().map(summarizeDoc),
+        reuniones: db.getReuniones().map(summarizeDoc),
+        informes: db.getInformes().map(summarizeDoc),
+        notas: db.getNotas().map(n => `${n.id}|${n.numero}|${n.fecha}|${n.estado}|${n.fechaModificacion || ''}`),
+        agentes: db.getAgentes().map(a => `${a.id}|${a.nombre}|${a.fechaModificacion || ''}`),
+        users: db.getUsers().map(u => `${u.id}|${u.username}|${u.active}|${(u.assignedObras || []).join(',')}`),
+        groups: db.getGroups().map(g => `${g.id}|${g.name}|${(g.permissions || []).length}`)
       });
       if (snapshot !== this._lastRenderedSnapshot) {
         this._lastRenderedSnapshot = snapshot;

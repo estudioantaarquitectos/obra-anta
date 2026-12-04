@@ -54,7 +54,10 @@ const LEGACY_DELETED_IDS = {
 
 class Database {
   constructor() {
+    this._memoryStore = new Map();
     this._pendingDeletes = [];
+    this._pendingWrites = [];
+    this._collectionsDbPromise = null;
     this.init();
   }
 
@@ -66,6 +69,83 @@ class Database {
       this._pendingDeletes.push(tracked);
     }
     return promise;
+  }
+
+  _trackWrite(promise) {
+    if (promise && typeof promise.then === 'function') {
+      const tracked = promise.catch((err) => {
+        console.error('Error en sincronización en segundo plano:', err);
+      }).finally(() => {
+        this._pendingWrites = this._pendingWrites.filter(p => p !== tracked);
+      });
+      this._pendingWrites.push(tracked);
+    }
+    return promise;
+  }
+
+  _openCollectionsDb() {
+    if (this._collectionsDbPromise) return this._collectionsDbPromise;
+    this._collectionsDbPromise = new Promise((resolve) => {
+      if (typeof window === 'undefined' || !window.indexedDB) {
+        return resolve(null);
+      }
+      try {
+        const request = window.indexedDB.open('anta_obra_collections_v1', 1);
+        request.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains('collections')) {
+            idb.createObjectStore('collections', { keyPath: 'key' });
+          }
+        };
+        request.onsuccess = (e) => resolve(e.target.result);
+        request.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+    return this._collectionsDbPromise;
+  }
+
+  async _saveCollectionToIdb(key, data) {
+    try {
+      const idb = await this._openCollectionsDb();
+      if (!idb) return false;
+      return new Promise((resolve) => {
+        const tx = idb.transaction('collections', 'readwrite');
+        tx.objectStore('collections').put({ key, data, updatedAt: Date.now() });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch {
+      return false;
+    }
+  }
+
+  async _hydrateCollectionsFromIdb() {
+    try {
+      const idb = await this._openCollectionsDb();
+      if (!idb) return;
+      const all = await new Promise((resolve) => {
+        const tx = idb.transaction('collections', 'readonly');
+        const req = tx.objectStore('collections').getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => resolve([]);
+      });
+      let hydrated = false;
+      for (const row of all) {
+        if (!row || !row.key || row.data === undefined) continue;
+        // Solo hidratar desde IDB si Supabase aún no ha poblado una versión más reciente en memoria
+        if (!this._supabaseHydrated && !this._dirtyKeys?.has(row.key)) {
+          this._memoryStore.set(row.key, row.data);
+          hydrated = true;
+        }
+      }
+      if (hydrated && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anta:db-synced'));
+      }
+    } catch {
+      // Silencioso si IndexedDB no está disponible
+    }
   }
 
   getDeletedIds() {
@@ -138,12 +218,16 @@ class Database {
 
   init() {
     if (typeof localStorage === 'undefined') return;
+    this._dirtyKeys = new Set();
+    this._supabaseHydrated = false;
     if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
       this.seed();
     } else {
       // Migration: Ensure OBRAS, AGENTES and relations exist and purge deleted items
       this.checkMigrations();
     }
+    // Fast local hydration from IndexedDB (supports >5MB collections with photos)
+    this._hydrateCollectionsFromIdb();
     // Background hydration from Supabase Cloud
     this.hydrateFromSupabase();
   }
@@ -154,8 +238,12 @@ class Database {
       if (this._pendingDeletes && this._pendingDeletes.length > 0) {
         await Promise.allSettled([...this._pendingDeletes]);
       }
+      if (this._pendingWrites && this._pendingWrites.length > 0) {
+        await Promise.allSettled([...this._pendingWrites]);
+      }
       const data = await fetchAllFromSupabase();
       if (!data) return;
+      this._supabaseHydrated = true;
       let updated = false;
 
       // 1. Sincronizar lista de IDs eliminados (tombstones) entre nube y local (unión estricta para que NUNCA reaparezcan)
@@ -607,23 +695,59 @@ if (mergedGroups.length > 0) {
   }
 
   /* ----------------- Generic Collection Helpers ----------------- */
-  getCollection(key) {
+  getCollection(key, defaultValue = []) {
     try {
+      if (this._memoryStore && this._memoryStore.has(key)) {
+        return this._memoryStore.get(key);
+      }
       const data = localStorage.getItem(key);
-      return data ? JSON.parse(data) : [];
+      const parsed = data ? JSON.parse(data) : defaultValue;
+      if (this._memoryStore) {
+        this._memoryStore.set(key, parsed);
+      }
+      return parsed;
     } catch (e) {
       console.error(`Error loading collection ${key}:`, e);
-      return [];
+      return defaultValue;
     }
   }
 
   setCollection(key, data) {
+    if (this._memoryStore) {
+      this._memoryStore.set(key, data);
+    }
+    if (this._dirtyKeys) {
+      this._dirtyKeys.add(key);
+    }
+    // Persistir siempre en IndexedDB (sin límite de 5MB para actas/informes con fotos)
+    this._saveCollectionToIdb(key, data);
+
     try {
-      localStorage.setItem(key, JSON.stringify(data));
+      const serialized = JSON.stringify(data);
+      // Evitar saturar la cuota de 5MB de localStorage con colecciones pesadas (>2.5MB)
+      const heavyKeys = new Set([STORAGE_KEYS.ACTAS, STORAGE_KEYS.REUNIONES, STORAGE_KEYS.INFORMES]);
+      if (heavyKeys.has(key) && serialized.length > 2_500_000) {
+        try {
+          localStorage.removeItem(key);
+        } catch (_) {}
+        return true;
+      }
+      localStorage.setItem(key, serialized);
       return true;
     } catch (e) {
-      console.error(`Error saving collection ${key}:`, e);
-      return false;
+      // Si localStorage excede cuota, limpiar colecciones pesadas en localStorage
+      // (ya están persistidas de forma segura en Memoria + IndexedDB + Supabase)
+      console.warn(`localStorage lleno al guardar ${key}; usando Memoria + IndexedDB + Supabase:`, e?.name || e);
+      try {
+        [STORAGE_KEYS.ACTAS, STORAGE_KEYS.REUNIONES, STORAGE_KEYS.INFORMES].forEach(k => {
+          localStorage.removeItem(k);
+        });
+        const isHeavy = [STORAGE_KEYS.ACTAS, STORAGE_KEYS.REUNIONES, STORAGE_KEYS.INFORMES].includes(key);
+        if (!isHeavy) {
+          localStorage.setItem(key, JSON.stringify(data));
+        }
+      } catch (_) {}
+      return true;
     }
   }
 
@@ -714,7 +838,7 @@ if (mergedGroups.length > 0) {
     if (String(this.getActiveObraId()) === String(saved.id) || obras.length === 1) {
       this.setActiveObraId(saved.id);
     }
-    syncObraToSupabase(saved);
+    this._trackWrite(syncObraToSupabase(saved));
     return saved;
   }
 
@@ -914,7 +1038,7 @@ if (mergedGroups.length > 0) {
     }
     this.unmarkDeleted('actas', saved.id);
     this.setCollection(STORAGE_KEYS.ACTAS, actas);
-    syncActaToSupabase(saved);
+    this._trackWrite(syncActaToSupabase(saved));
     return saved;
   }
 
@@ -992,7 +1116,7 @@ if (mergedGroups.length > 0) {
     }
     this.unmarkDeleted('reuniones', saved.id);
     this.setCollection(STORAGE_KEYS.REUNIONES, reuniones);
-    syncActaToSupabase(saved);
+    this._trackWrite(syncActaToSupabase(saved));
     return saved;
   }
 
@@ -1070,7 +1194,7 @@ if (mergedGroups.length > 0) {
     }
     this.unmarkDeleted('informes', saved.id);
     this.setCollection(STORAGE_KEYS.INFORMES, informes);
-    syncInformeToSupabase(saved);
+    this._trackWrite(syncInformeToSupabase(saved));
     return saved;
   }
 
@@ -1181,7 +1305,7 @@ if (mergedGroups.length > 0) {
     }
     this.unmarkDeleted('notas', saved.id);
     this.setCollection(STORAGE_KEYS.NOTAS, notas);
-    syncNotaToSupabase(saved);
+    this._trackWrite(syncNotaToSupabase(saved));
     return saved;
   }
 
